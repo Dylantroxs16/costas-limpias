@@ -719,3 +719,406 @@ p { color: var(--color-texto-claro); margin-bottom: 1rem; }
         --color-azul-profundo: #002b40;
     }
 }
+
+/* ==========================================================================
+   EXPLORADOR DE PLAYAS - Nuevos componentes
+   ========================================================================== */
+
+/* Hero explorador */
+.explorador-hero {
+    background: linear-gradient(135deg, var(--color-azul-profundo) 0%, var(--color-azul-medio) 40%, var(--color-turquesa) 100%);
+    position: relative;
+    overflow: hidden;
+}
+.explorador-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0C17.9 0 0 17.9 0 40s17.9 40 40 40 40-17.9 40-40-17.9-40-40-40zm0 6c18.7 0 34 15.3 34 34S58.7 74 40 74 6 58.7 6 40 21.3 6 40 6zm0 4c-13.3 0-24 10.7-24 24s10.7 24 24 24 24-10.7 24-24-10.7-24-24-24z' fill='%23ffffff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
+.explorador-hero > * { position: relative; z-index: 1; }
+.explorador-hero h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 1rem; }
+.explorador-hero p { font-size: clamp(1.1rem, 2vw, 1.3rem); max-width: 700px; margin: 0 auto 2.5rem; color: rgba(255,255,255,0.95); }
+
+/* Estadísticas globales en hero */
+.explorador-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+.stat-item {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--radio-lg);
+    padding: 1.25rem 2rem;
+    min-width: 160px;
+    text-align: center;
+    transition: all var(--transicion);
+}
+.stat-item:hover { transform: translateY(-4px); background: rgba(255,255,255,0.18); }
+.stat-number { display: block; font-size: 2.25rem; font-weight: 800; color: var(--color-blanco); line-height: 1; }
+.stat-label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.8); margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Panel de filtros */
+.explorador-filtros {
+    background: var(--color-blanco);
+    border-radius: var(--radio-lg);
+    padding: 2rem;
+    box-shadow: var(--sombra);
+    margin-bottom: 1rem;
+}
+.filtro-grupo { margin-bottom: 1.25rem; }
+.filtro-grupo:last-of-type { margin-bottom: 0; }
+.filtro-grupo label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--color-texto); font-size: 0.9rem; }
+.filtro-grupo select,
+.filtro-grupo input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 2px solid #e2e8f0;
+    border-radius: var(--radio);
+    background: var(--color-blanco);
+    color: var(--color-texto);
+    transition: all var(--transicion);
+}
+.filtro-grupo select:focus,
+.filtro-grupo input:focus {
+    outline: none;
+    border-color: var(--color-turquesa);
+    box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.15);
+}
+.input-con-icono { position: relative; }
+.icono-busqueda {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    color: var(--color-texto-claro);
+    pointer-events: none;
+}
+.input-con-icono input { padding-left: 3rem; }
+
+/* Chips de estado */
+.filtro-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    background: var(--color-arena);
+    color: var(--color-texto-claro);
+    cursor: pointer;
+    transition: all var(--transicion);
+    white-space: nowrap;
+}
+.chip-estado:hover { background: var(--color-arena-oscura); color: var(--color-texto); }
+.chip-estado.activo {
+    border-color: currentColor;
+    color: var(--color-blanco);
+}
+.chip-estado[data-estado="limpia"].activo { background: var(--color-verde-costa); border-color: var(--color-verde-costa); }
+.chip-estado[data-estado="media"].activo { background: #f59e0b; border-color: #f59e0b; }
+.chip-estado[data-estado="alerta"].activo { background: var(--color-error); border-color: var(--color-error); }
+.chip-estado[data-estado="todos"].activo { background: var(--color-azul-profundo); border-color: var(--color-azul-profundo); }
+.chip-estado .chip-indicador {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.3;
+}
+.chip-estado.activo .chip-indicador { opacity: 1; }
+
+/* Contador resultados */
+.resultados-contador {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 0.5rem;
+}
+.contador-texto { font-weight: 600; color: var(--color-texto); }
+.boton-limpiar { font-size: 0.85rem; padding: 0.5rem 1rem; }
+
+/* Grid de playas */
+.playas-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+@media (min-width: 640px) { .playas-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .playas-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1280px) { .playas-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Tarjeta de playa */
+.playa-card {
+    background: var(--color-blanco);
+    border-radius: var(--radio-lg);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+    transition: all var(--transicion);
+    display: flex;
+    flex-direction: column;
+    role: listitem;
+}
+.playa-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--sombra-hover);
+}
+.playa-card:focus-within { outline: 3px solid var(--color-turquesa-claro); outline-offset: 3px; }
+
+.playa-card-imagen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+}
+.playa-card-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.playa-card:hover .playa-card-imagen img { transform: scale(1.05); }
+
+.playa-card-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 50px;
+    color: var(--color-blanco);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.playa-card-badge.limpia { background: var(--color-verde-costa); }
+.playa-card-badge.media { background: #f59e0b; }
+.playa-card-badge.alerta { background: var(--color-error); }
+
+.playa-card-contenido {
+    padding: 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.playa-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+.playa-card-nombre { font-size: 1.1rem; font-weight: 700; color: var(--color-azul-profundo); line-height: 1.3; }
+.playa-card-region { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-turquesa); background: rgba(0, 180, 216, 0.1); padding: 0.2rem 0.5rem; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+
+.playa-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--color-texto-claro);
+    margin-bottom: 1rem;
+}
+.playa-card-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+/* Barra de progreso en tarjeta */
+.playa-card-progreso {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+.progreso-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.progreso-label { color: var(--color-texto-claro); }
+.progreso-valor { color: var(--color-azul-profundo); }
+.progreso-barra { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+.progreso-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease-out; }
+.progreso-fill.limpia { background: var(--color-verde-costa); }
+.progreso-fill.media { background: #f59e0b; }
+.progreso-fill.alerta { background: var(--color-error); }
+
+/* Estado vacío */
+.estado-vacio { text-align: center; padding: 4rem 2rem; color: var(--color-texto-claro); }
+.estado-vacio svg { width: 80px; height: 80px; color: var(--color-texto-claro); opacity: 0.5; margin-bottom: 1.5rem; }
+.estado-vacio h3 { color: var(--color-texto); margin-bottom: 0.5rem; }
+.estado-vacio p { margin-bottom: 1.5rem; }
+
+/* Comparador de residuos */
+.comparador-section { border-radius: var(--radio-lg); overflow: hidden; }
+.comparador-header { text-align: center; margin-bottom: 3rem; }
+.comparador-header h2 { margin-bottom: 0.75rem; }
+.comparador-header p { max-width: 700px; margin: 0 auto; }
+
+.comparador-wrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+@media (min-width: 992px) {
+    .comparador-wrapper { grid-template-columns: 320px 1fr; }
+}
+
+.comparador-selector { position: sticky; top: 100px; }
+.residuos-chips { display: flex; flex-direction: column; gap: 0.5rem; }
+.chip-residuo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-blanco);
+    border: 2px solid #e2e8f0;
+    border-radius: var(--radio-lg);
+    cursor: pointer;
+    transition: all var(--transicion);
+    text-align: left;
+    width: 100%;
+}
+.chip-residuo:hover { border-color: var(--color-turquesa); transform: translateX(4px); box-shadow: var(--sombra); }
+.chip-residuo.activo { border-color: var(--color-turquesa); background: rgba(0, 180, 216, 0.05); box-shadow: var(--sombra); }
+.chip-residuo-icono { font-size: 1.75rem; flex-shrink: 0; }
+.chip-residuo-nombre { font-weight: 600; color: var(--color-azul-profundo); }
+.chip-residuo-tiempo { font-size: 0.75rem; color: var(--color-texto-claro); background: var(--color-arena); padding: 0.15rem 0.5rem; border-radius: 4px; margin-left: auto; }
+
+/* Panel detalle comparador */
+.comparador-detalle {
+    background: var(--color-blanco);
+    border-radius: var(--radio-lg);
+    padding: 2rem;
+    box-shadow: var(--sombra);
+    min-height: 300px;
+}
+.comparador-detalle-placeholder { text-align: center; color: var(--color-texto-claro); padding: 3rem 1rem; }
+.comparador-detalle-placeholder svg { width: 80px; height: 80px; opacity: 0.4; margin-bottom: 1rem; }
+
+.comparador-detalle-content { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.residuo-detalle-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; }
+.residuo-detalle-icono { font-size: 3rem; }
+.residuo-detalle-titulo { font-size: 1.5rem; font-weight: 700; color: var(--color-azul-profundo); }
+.residuo-detalle-tiempo { font-size: 0.9rem; color: var(--color-texto-claro); background: var(--color-arena); padding: 0.35rem 0.75rem; border-radius: 50px; margin-left: auto; font-weight: 600; }
+
+.residuo-detalle-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 640px) { .residuo-detalle-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.residuo-detalle-card { background: var(--color-arena); border-radius: var(--radio); padding: 1.5rem; }
+.residuo-detalle-card h4 { font-size: 0.9rem; font-weight: 600; color: var(--color-azul-profundo); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+.residuo-detalle-card p { font-size: 0.9rem; line-height: 1.6; color: var(--color-texto); margin: 0; }
+.residuo-detalle-card ul { margin: 0; padding-left: 1.25rem; }
+.residuo-detalle-card li { font-size: 0.85rem; color: var(--color-texto-claro); margin-bottom: 0.35rem; }
+
+/* Badges de toxicidad */
+.toxicidad-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; border-radius: 50px; }
+.toxicidad-baja { background: #dcfce7; color: #166534; }
+.toxicidad-media { background: #fef3c7; color: #92400e; }
+.toxicidad-alta { background: #fee2e2; color: #991b1b; }
+.toxicidad-extrema { background: #fecaca; color: #7f1d1d; animation: pulse 2s infinite; }
+.toxicidad-muy-alta { background: #fecaca; color: #7f1d1d; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+/* Especies afectadas tags */
+.especies-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.especie-tag { background: var(--color-blanco); border: 1px solid #e2e8f0; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.75rem; color: var(--color-texto); transition: all var(--transicion); }
+.especie-tag:hover { border-color: var(--color-turquesa); color: var(--color-turquesa); }
+
+/* Progreso global comparador */
+.comparador-progreso-global { margin-top: 2rem; text-align: center; }
+.progreso-barra { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; max-width: 600px; margin: 0 auto 0.75rem; }
+.progreso-fill { height: 100%; background: linear-gradient(90deg, var(--color-verde-costa), var(--color-turquesa), #f59e0b, var(--color-error)); border-radius: 6px; transition: width 1.2s ease-out; width: 0%; }
+.progreso-texto { font-size: 0.85rem; color: var(--color-texto-claro); }
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 30, 50, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+.modal-overlay:not([hidden]) { opacity: 1; visibility: visible; }
+.modal-contenedor {
+    background: var(--color-blanco);
+    border-radius: var(--radio-lg);
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.95) translateY(20px);
+    transition: all 0.3s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-overlay:not([hidden]) .modal-contenedor { transform: scale(1) translateY(0); }
+.modal-cerrar {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-blanco);
+    border: none;
+    box-shadow: var(--sombra);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-texto);
+    transition: all var(--transicion);
+    z-index: 10;
+}
+.modal-cerrar:hover { background: var(--color-arena); color: var(--color-error); transform: rotate(90deg); }
+.modal-cerrar svg { width: 24px; height: 24px; }
+
+.modal-contenido { padding: 1.5rem; }
+.modal-imagen { width: 100%; height: 250px; object-fit: cover; border-radius: var(--radio); margin-bottom: 1.5rem; }
+.modal-titulo { font-size: 1.5rem; font-weight: 700; color: var(--color-azul-profundo); margin-bottom: 0.5rem; }
+.modal-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--color-texto-claro); margin-bottom: 1.5rem; }
+.modal-meta span { display: flex; align-items: center; gap: 0.35rem; }
+.modal-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.modal-badge { padding: 0.35rem 0.75rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; border-radius: 50px; color: var(--color-blanco); }
+.modal-badge.limpia { background: var(--color-verde-costa); }
+.modal-badge.media { background: #f59e0b; }
+.modal-badge.alerta { background: var(--color-error); }
+.modal-seccion { margin-bottom: 1.5rem; }
+.modal-seccion h4 { font-size: 0.9rem; font-weight: 600; color: var(--color-azul-profundo); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+.modal-seccion p { font-size: 0.9rem; line-height: 1.6; color: var(--color-texto); }
+.modal-seccion ul { margin: 0; padding-left: 1.25rem; }
+.modal-seccion li { font-size: 0.85rem; color: var(--color-texto-claro); margin-bottom: 0.35rem; }
+.modal-acciones { display: flex; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; }
+.modal-acciones .boton { flex: 1; }
+
+/* Visually hidden utility */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Reducir movimiento para animaciones del explorador */
+@media (prefers-reduced-motion: reduce) {
+    .playa-card-imagen img,
+    .progreso-fill,
+    .chip-residuo,
+    .modal-contenedor,
+    .modal-overlay { transition: none !important; animation: none !important; }
+}
