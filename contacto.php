@@ -1,7 +1,25 @@
 <?php
+/**
+ * contacto.php - Página de contacto y voluntariado: formulario + FAQ acordeón
+ * 
+ * Flujo:
+ * 1. Captura errores y valores previos vía GET desde enviar.php (PRG pattern)
+ * 2. Formulario POST a enviar.php con validación HTML5 + JS (initFormulario)
+ * 3. Acordeón FAQ: 5 preguntas frecuentes con animación slideDown
+ * 
+ * Validaciones servidor (enviar.php) y cliente (JS):
+ * - Nombre: requerido
+ * - Correo: formato email válido
+ * - Teléfono: 8 dígitos numéricos (pattern)
+ * - Tipo ayuda: select requerido (6 opciones)
+ * - Motivo: textarea min 20 chars + contador en vivo
+ * - Privacidad: checkbox requerido
+ * 
+ * Dependencias: header.php, footer.php, css/estilos.css, js/main.js (initAcordeon, initFormulario)
+ */
 $tituloPagina = 'Contacto y voluntariado - Costas Limpias CR';
 
-// Capturar errores y valores previos desde enviar.php
+// Capturar errores y valores previos desde enviar.php (redirección con query string)
 $errores = [];
 if (isset($_GET['errores'])) parse_str($_GET['errores'], $errores);
 $valores = [
@@ -18,6 +36,16 @@ include "header.php";
         <h1 style="text-align: center;">Quiero ayudar</h1>
         <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">Completa el formulario y te contactaremos en menos de 48 horas para coordinar tu participación.</p>
 
+        <!-- ============================================================
+             FORMULARIO DE VOLUNTARIADO
+             - action="enviar.php" method="POST" novalidate (validación JS)
+             - Cada campo: label, input/textarea/select, span.error-msg para feedback
+             - Valores persistidos via $valores[] (htmlspecialchars para XSS)
+             - aria-describedby vincula input con su mensaje de error/ayuda
+             - Checkbox personalizado con SVG check (check-indicador)
+             - Botón submit con estado carga (spinner SVG animado)
+             - div#formulario-exito oculto, se muestra via JS si éxito
+             ============================================================ -->
         <form class="formulario" action="enviar.php" method="POST" novalidate>
             <div class="form-grupo">
                 <label for="nombre">Nombre completo <span class="requerido">*</span></label>
@@ -71,6 +99,7 @@ include "header.php";
             <div class="form-acciones">
                 <button type="submit" class="boton boton-primario" id="btn-enviar">
                     <span class="btn-texto">Enviar solicitud</span>
+                    <!-- Estado carga: spinner SVG + texto "Enviando..." -->
                     <span class="btn-cargando" style="display:none;" aria-hidden="true">
                         <svg class="spinner" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
@@ -84,11 +113,17 @@ include "header.php";
                 <a href="index.php" class="boton secundario">Volver al inicio</a>
             </div>
 
+            <!-- Mensaje éxito inyectado por JS (class .visible) -->
             <div id="formulario-exito" class="form-exito" role="alert" hidden><strong>¡Gracias!</strong> Tu solicitud ha sido enviada. Te contactaremos pronto.</div>
         </form>
     </section>
 
-    <!-- ACORDEÓN FAQ -->
+    <!-- ============================================================
+         ACORDEÓN FAQ (Preguntas Frecuentes)
+         5 items .item con button.titulo (aria-expanded) + div.contenido
+         JS: initAcordeon() en main.js maneja toggle + animación slideDown
+         Estilos: fondo arena, max-width 800px, icono chevron SVG
+         ============================================================ -->
     <section class="contenedor" style="background: var(--color-arena); border-radius: 12px; margin: 3rem auto; padding: 3rem 1rem;">
         <h2 style="text-align: center;">Preguntas frecuentes</h2>
         <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">Resolvemos tus dudas antes de que te animes a participar.</p>

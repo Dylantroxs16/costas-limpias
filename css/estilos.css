@@ -1,5 +1,22 @@
 /* ==========================================================================
-   RESET Y VARIABLES BASE
+   ESTILOS.CSS - Hoja de estilos principal de Costas Limpias CR
+   
+   Estructura del archivo:
+   1. RESET Y VARIABLES BASE      - Reset CSS, custom properties (colores, espaciado, sombras)
+   2. CONTENEDOR Y UTILIDADES     - .contenedor, img, a, ul base
+   3. HEADER / NAVBAR             - Header sticky, logo, hamburguesa, menú responsive
+   4. BOTONES GLOBALES            - 5 variantes: primario, secundario, outline, verde, disabled
+   5. HERO / PORTADA              - Sección hero con gradiente y patrón SVG
+   6. SECCIONES GENERALES         - Espaciado, tipografía, .seccion-arena
+   7. CARRUSEL FULL-WIDTH         - Carrusel edge-to-edge con controles e indicadores
+   8. CARDS / TARJETAS            - .tarjeta, .stat-card, .equipo-card, responsive breakpoints
+   9. ACORDEÓN (FAQ)              - Acordeón accesible con animación slideDown
+   10. FORMULARIO                 - Estilos completos de formulario con validación visual
+   11. CONFIRMACIÓN (gracias.php) - Pantalla de éxito centrada
+   12. FOOTER                     - Footer responsive con grid
+   13. RESPONSIVE - MOBILE FIRST  - Breakpoints 640px, 992px, 1024px, 1280px
+   14. ACCESIBILIDAD Y ESTADOS    - focus-visible, prefers-reduced-motion, prefers-contrast
+   15. EXPLORADOR DE PLAYAS       - Componentes nuevos: hero, filtros, grid, tarjetas, comparador, modal
    ========================================================================== */
 * {
     box-sizing: border-box;

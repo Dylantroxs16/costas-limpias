@@ -1,14 +1,29 @@
 <?php
+/**
+ * nosotros.php - Página "Nosotros": historia, misión, logros y equipo
+ * 
+ * Secciones:
+ * 1. Historia y Misión: relato fundacional + aside con misión y 4 pilares
+ * 2. Logros en Números (2019-2024): 6 tarjetas estadísticas (stat-card)
+ * 3. Equipo: 4 tarjetas de integrantes (equipo-card) + CTA a contacto
+ * 
+ * Dependencias: header.php, footer.php, css/estilos.css
+ */
 $tituloPagina = 'Nosotros - Costas Limpias CR';
 include "header.php";
 ?>
 <main>
-    <!-- HISTORIA Y MISIÓN -->
+    <!-- ============================================================
+         HISTORIA Y MISIÓN
+         Layout de 2 columnas (grid): artículo narrativo + aside destacado
+         El aside usa color arena, borde turquesa y lista con iconos check.
+         ============================================================ -->
     <section class="contenedor">
         <h1 style="text-align: center;">Nuestra historia</h1>
         <p style="text-align: center; max-width: 700px; margin: 0 auto 2rem;">Cómo nació Costas Limpias CR: un grupo pequeño de voluntarios locales con poca visibilidad pero alto impacto.</p>
 
         <div style="display: grid; gap: 2rem; margin-top: 2rem;">
+            <!-- Narrativa fundacional: María (bióloga) + Carlos (pescador) en Playa Hermosa 2019 -->
             <article>
                 <h2>El inicio: 2019, Playa Hermosa</h2>
                 <p>Todo comenzó cuando <strong>María González</strong>, bióloga marina de Puntarenas, y <strong>Carlos Ruiz</strong>, pescador artesanal de Guanacaste, se encontraron limpiando la misma playa por separado. Cada uno con su saco, cada uno en silencio, cada uno pensando que era el único que le importaba.</p>
@@ -16,6 +31,7 @@ include "header.php";
                 <p>Hoy seguimos siendo esencialmente lo mismo: <strong>voluntarios locales</strong> que conocen cada rincón de sus playas, que saben cuándo llegan las corrientes que traen basura, que conocen a los guardaparques por nombre. Lo que cambió es la escala del impacto.</p>
             </article>
 
+            <!-- Aside: Misión + 4 pilares con iconos SVG check -->
             <aside style="background: var(--color-arena); padding: 2rem; border-radius: 12px; border-left: 4px solid var(--color-turquesa);">
                 <h3>Nuestra misión</h3>
                 <p style="font-weight: 500;"><strong>Limpiar y conservar las playas de Costa Rica</strong> mediante acción comunitaria, educación ambiental y alianzas locales, para que las generaciones futuras hereden costas vivas.</p>
@@ -29,7 +45,11 @@ include "header.php";
         </div>
     </section>
 
-    <!-- LOGROS EN NÚMEROS -->
+    <!-- ============================================================
+         LOGROS EN NÚMEROS (2019–2024)
+         Sección con fondo arena, 6 tarjetas stat-card en grid responsive.
+         Cada tarjeta: icono + número grande + etiqueta descriptiva.
+         ============================================================ -->
     <section class="contenedor" style="background: var(--color-arena); border-radius: 12px; margin: 3rem auto; padding: 3rem 1rem;">
         <h2 style="text-align: center;">Logros medibles (2019–2024)</h2>
         <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">Números reales de nuestro trabajo en ambas costas. Cada dato representa horas de voluntarios, playas recuperadas y vida marina protegida.</p>
@@ -68,7 +88,12 @@ include "header.php";
         </div>
     </section>
 
-    <!-- EQUIPO -->
+    <!-- ============================================================
+         EQUIPO
+         4 tarjetas equipo-card: 3 fundadores/coordinadores + voluntarios.
+         Cada tarjeta: foto, nombre, rol, frase inspiradora.
+         CTA final a contacto.php.
+         ============================================================ -->
     <section class="contenedor">
         <h2 style="text-align: center; margin-top: 3rem;">El equipo detrás de cada limpieza</h2>
         <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">No tenemos oficina, ni sueldos, ni estructura corporativa. Solo personas que aman sus playas.</p>

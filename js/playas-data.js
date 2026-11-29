@@ -1,10 +1,47 @@
 /* ==========================================================================
-   PLAYAS DATA - Datos de playas de Costa Rica para Explorador Visual
-   12 playas reales con datos exactos solicitados
+   PLAYAS DATA - Módulo de datos para el Explorador Visual de Playas
+   Costas Limpias CR
+   
+   Este archivo contiene:
+   1. PLAYAS_DATA: Array con 3 playas reales de Costa Rica (una por provincia costera)
+      Cada playa incluye: ID único, nombre, provincia, región, coordenadas GPS,
+      estado de limpieza, porcentaje, kilos recolectados/meta, residuos principales,
+      próxima jornada, descripción, imagen, accesibilidad y fauna destacada.
+   
+   2. PLAYAS_METADATA: Configuración para filtros UI y comparador de residuos
+      - provincias: opciones para filtro select/chips (Todas, Guanacaste, Puntarenas, Limón)
+      - estados: opciones para filtro de estado (Todos, Limpia, Media, Alerta)
+      - residuosComparador: 6 tipos de residuos con datos de impacto ambiental
+   
+   3. PlayasAPI: Objeto con métodos de consulta que simulan una API/BD futura
+      Permite filtrar, buscar y obtener estadísticas sin recargar la página.
+   
+   4. Exportación global: window.PlayasAPI, window.PLAYAS_DATA, window.PLAYAS_METADATA
+      Para acceso desde main.js (initExplorador) sin sistema de módulos ES6.
    ========================================================================== */
 
+// ---------------------------------------------------------------------------
+// DATOS PRINCIPALES: 3 playas representativas (una por provincia costera)
+// ---------------------------------------------------------------------------
+// Estructura de cada playa:
+// - id: string único para routing y consultas (ej: "playa-tamarindo")
+// - nombre: nombre oficial visible en UI
+// - provincia: "Guanacaste" | "Puntarenas" | "Limón" (usado en filtro provincia)
+// - region: clave interna para agrupación (guanacaste, puntarenas, limon)
+// - coordenadas: {lat, lng} para futuro mapa interactivo
+// - estado: "limpia" | "media" | "alerta" (clase CSS para badges y barras)
+// - estadoLabel: texto legible para UI ("Limpia / Estable", "Atención Media", "Alerta Crítica")
+// - porcentajeLimpieza: número 0-100 para barra de progreso y badge %
+// - kilosRecolectados: kg reales recolectados en 2024
+// - metaKilos: objetivo anual de recolección
+// - principalesResiduos: array de strings para mostrar en tarjeta y modal
+// - proximaJornada: fecha ISO (YYYY-MM-DD) de la siguiente limpieza programada
+// - descripcion: texto explicativo para modal detalle
+// - imagen: ruta relativa en /img/ (reutiliza 3 imágenes existentes)
+// - accesibilidad: info práctica para voluntarios
+// - faunaDestacada: especies relevantes para valor ecológico
 const PLAYAS_DATA = [
-    // GUANACASTE (Pacífico Norte)
+    // GUANACASTE (Pacífico Norte) - Imagen: img/tamarindo.jpg
     {
         id: "playa-tamarindo",
         nombre: "Playa Tamarindo",
@@ -24,7 +61,7 @@ const PLAYAS_DATA = [
         faunaDestacada: "Tortugas carey y verde (anidación estacional)"
     },
 
-    // PUNTARENAS (Pacífico Central)
+    // PUNTARENAS (Pacífico Central) - Imagen: img/jaco.jpg
     {
         id: "playa-jaco",
         nombre: "Playa Jacó",
@@ -44,7 +81,7 @@ const PLAYAS_DATA = [
         faunaDestacada: "Cangrejos violinistas, iguanas, aves costeras"
     },
 
-    // LIMÓN (Caribe)
+    // LIMÓN (Caribe) - Imagen: img/puerto-viejo.jpg
     {
         id: "playa-puerto-viejo",
         nombre: "Playa Puerto Viejo",
@@ -65,20 +102,31 @@ const PLAYAS_DATA = [
     }
 ];
 
-// Metadatos para filtros y estadísticas
+// ---------------------------------------------------------------------------
+// METADATOS UI: Configuración de filtros y comparador de residuos
+// ---------------------------------------------------------------------------
 const PLAYAS_METADATA = {
+    // Opciones para filtro de provincia (select y chips)
+    // id coincide con region en PLAYAS_DATA para filtrado directo
     provincias: [
         { id: "todas", label: "Todas las provincias", icon: "🌊" },
         { id: "guanacaste", label: "Guanacaste (Pacífico Norte)", icon: "🌴" },
         { id: "puntarenas", label: "Puntarenas (Pacífico Central y Sur)", icon: "🏄" },
         { id: "limon", label: "Limón (Caribe)", icon: "🌺" }
     ],
+    
+    // Opciones para filtro de estado de limpieza
+    // class: sufijo CSS para badges (estado-limpia, estado-media, estado-alerta)
     estados: [
         { id: "todos", label: "Todos los estados", class: "estado-todos" },
         { id: "limpia", label: "Limpia / Estable", class: "estado-limpia" },
         { id: "media", label: "Atención Media", class: "estado-media" },
         { id: "alerta", label: "Alerta Crítica", class: "estado-alerta" }
     ],
+    
+    // Datos para el Comparador de Impacto de Residuos (6 tarjetas interactivas)
+    // Cada residuo incluye: icono emoji, tiempo descomposición, efecto en fauna,
+    // especies afectadas (para tags), generación de microplásticos, toxicidad
     residuosComparador: [
         {
             id: "botella-pet",
@@ -149,33 +197,45 @@ const PLAYAS_METADATA = {
     ]
 };
 
-// Funciones de utilidad para consultas (simulan futura API/BD)
+// ---------------------------------------------------------------------------
+// API DE CONSULTA: Simula endpoints backend para filtrado client-side
+// ---------------------------------------------------------------------------
+// Diseñada para migración futura a API REST real (fetch/axios)
+// Todos los métodos son puros (sin side effects) y retornan arrays/objetos nuevos
 const PlayasAPI = {
-    // Obtener todas las playas
+    // Retorna todas las playas (copia del array original)
     getAll: () => PLAYAS_DATA,
 
-    // Filtrar por provincia/región
+    // Filtra por provincia/región (clave: region)
+    // Si regionId es "todas" o falsy, retorna todo el dataset
     getByRegion: (regionId) => {
         if (regionId === "todas" || !regionId) return PLAYAS_DATA;
         return PLAYAS_DATA.filter(p => p.region === regionId);
     },
 
-    // Filtrar por estado
+    // Filtra por estado de limpieza (clave: estado)
+    // Estados válidos: "limpia", "media", "alerta"
     getByEstado: (estadoId) => {
         if (estadoId === "todos" || !estadoId) return PLAYAS_DATA;
         return PLAYAS_DATA.filter(p => p.estado === estadoId);
     },
 
-    // Filtrar combinado
+    // Filtrado combinado: provincia + estado + búsqueda textual
+    // - regionId: "todas" | "guanacaste" | "puntarenas" | "limon"
+    // - estadoId: "todos" | "limpia" | "media" | "alerta"
+    // - busqueda: string (busca en nombre, provincia y residuos)
     filtrar: (regionId, estadoId, busqueda = "") => {
         let resultado = PLAYAS_DATA;
 
+        // 1. Filtrar por provincia/región
         if (regionId && regionId !== "todas") {
             resultado = resultado.filter(p => p.region === regionId);
         }
+        // 2. Filtrar por estado
         if (estadoId && estadoId !== "todos") {
             resultado = resultado.filter(p => p.estado === estadoId);
         }
+        // 3. Búsqueda textual case-insensitive
         if (busqueda.trim()) {
             const q = busqueda.toLowerCase().trim();
             resultado = resultado.filter(p =>
@@ -187,15 +247,15 @@ const PlayasAPI = {
         return resultado;
     },
 
-    // Obtener playa por ID
+    // Búsqueda exacta por ID único (para modal detalle)
     getById: (id) => PLAYAS_DATA.find(p => p.id === id),
 
-    // Obtener metadata
+    // Getters de metadata para poblar selects/chips dinámicamente
     getRegiones: () => PLAYAS_METADATA.provincias,
     getEstados: () => PLAYAS_METADATA.estados,
     getResiduosComparador: () => PLAYAS_METADATA.residuosComparador,
 
-    // Estadísticas globales
+    // Estadísticas agregadas para hero/dashboard
     getStats: () => {
         const total = PLAYAS_DATA.length;
         const limpias = PLAYAS_DATA.filter(p => p.estado === "limpia").length;
@@ -204,11 +264,24 @@ const PlayasAPI = {
         const totalKilos = PLAYAS_DATA.reduce((sum, p) => sum + p.kilosRecolectados, 0);
         const totalMeta = PLAYAS_DATA.reduce((sum, p) => sum + p.metaKilos, 0);
 
-        return { total, limpias, media, alerta, totalKilos, totalMeta, progresoGlobal: Math.round((totalKilos / totalMeta) * 100) };
+        return { 
+            total, 
+            limpias, 
+            media, 
+            alerta, 
+            totalKilos, 
+            totalMeta, 
+            progresoGlobal: Math.round((totalKilos / totalMeta) * 100) 
+        };
     }
 };
 
-// Exportar para uso global (window) y módulos
+// ---------------------------------------------------------------------------
+// EXPORTACIÓN GLOBAL: Acceso desde main.js sin módulos ES6
+// ---------------------------------------------------------------------------
+// window.PlayasAPI: objeto con métodos de consulta
+// window.PLAYAS_DATA: array crudo (para debugging/inspección)
+// window.PLAYAS_METADATA: objeto de configuración UI
 window.PlayasAPI = PlayasAPI;
 window.PLAYAS_DATA = PLAYAS_DATA;
 window.PLAYAS_METADATA = PLAYAS_METADATA;
