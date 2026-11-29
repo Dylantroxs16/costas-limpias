@@ -1,11 +1,18 @@
 /* ==========================================================================
-   MAIN.JS - JavaScript vanilla para Costas Limpias CR
+   APP.JS - JavaScript unificado para Costas Limpias CR
+   
    Funcionalidades:
    1. Menú hamburguesa (mobile)
-   2. Carrusel simple (estilo referencia)
+   2. Carrusel simple (estilo referencia) - index.php
    3. Cards dinámicas (servicios.php)
    4. Acordeón FAQ (contacto.php)
    5. Validación formulario (contacto.php)
+   6. Explorador Visual de Playas y Comparador de Residuos (explorador.php)
+   
+   Datos incluidos:
+   - PLAYAS_DATA: 3 playas reales de Costa Rica
+   - PLAYAS_METADATA: provincias, estados, residuosComparador
+   - PlayasAPI: métodos de consulta client-side
    ========================================================================== */
 
 // ============================================================================
@@ -13,6 +20,233 @@
 // ============================================================================
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => ctx.querySelectorAll(sel);
+
+// ============================================================================
+// DATOS DEL EXPLORADOR: Playas, Metadata y API
+// ============================================================================
+
+// ---------------------------------------------------------------------------
+// DATOS PRINCIPALES: 3 playas representativas (una por provincia costera)
+// ---------------------------------------------------------------------------
+const PLAYAS_DATA = [
+    // GUANACASTE (Pacífico Norte) - Imagen: img/tamarindo.jpg
+    {
+        id: "playa-tamarindo",
+        nombre: "Playa Tamarindo",
+        provincia: "Guanacaste",
+        region: "guanacaste",
+        coordenadas: { lat: 10.2999, lng: -85.8367 },
+        estado: "media",
+        estadoLabel: "Atención Media",
+        porcentajeLimpieza: 68,
+        kilosRecolectados: 320,
+        metaKilos: 470,
+        principalesResiduos: ["Plásticos de un solo uso", "Colillas de cigarro"],
+        proximaJornada: "2024-12-07",
+        descripcion: "Bahía popular con oleaje suave, ideal para surf y nado. Tramo de 1.5 km adoptado por empresas locales. Alta afluencia turística genera residuos de un solo uso.",
+        imagen: "img/tamarindo.jpg",
+        accesibilidad: "Fácil acceso, parqueo cercano",
+        faunaDestacada: "Tortugas carey y verde (anidación estacional)"
+    },
+
+    // PUNTARENAS (Pacífico Central) - Imagen: img/jaco.jpg
+    {
+        id: "playa-jaco",
+        nombre: "Playa Jacó",
+        provincia: "Puntarenas",
+        region: "puntarenas",
+        coordenadas: { lat: 9.6167, lng: -84.6333 },
+        estado: "alerta",
+        estadoLabel: "Alerta Crítica",
+        porcentajeLimpieza: 45,
+        kilosRecolectados: 640,
+        metaKilos: 1420,
+        principalesResiduos: ["Botellas PET", "Estereofón", "Colillas de cigarro"],
+        proximaJornada: "2024-11-30",
+        descripcion: "Centro turístico principal del Pacífico Central. Alta acumulación por marea y afluencia masiva. Jornada semanal los sábados. Necesita más voluntarios y logística.",
+        imagen: "img/jaco.jpg",
+        accesibilidad: "Muy fácil, zona urbana, múltiples accesos",
+        faunaDestacada: "Cangrejos violinistas, iguanas, aves costeras"
+    },
+
+    // LIMÓN (Caribe) - Imagen: img/puerto-viejo.jpg
+    {
+        id: "playa-puerto-viejo",
+        nombre: "Playa Puerto Viejo",
+        provincia: "Limón",
+        region: "limon",
+        coordenadas: { lat: 9.6500, lng: -82.7500 },
+        estado: "media",
+        estadoLabel: "Atención Media",
+        porcentajeLimpieza: 70,
+        kilosRecolectados: 290,
+        metaKilos: 415,
+        principalesResiduos: ["Envases plásticos", "Latas de aluminio"],
+        proximaJornada: "2024-12-07",
+        descripcion: "Epicentro cultural caribeño, surf y vida nocturna. Comunidad afrodescendiente e indígena organizada. Residuos por alta afluencia turística y comercial.",
+        imagen: "img/puerto-viejo.jpg",
+        accesibilidad: "Muy fácil, pueblo con todos los servicios",
+        faunaDestacada: "Tortugas carey, verde, baula; manatíes (raro); monos aulladores"
+    }
+];
+
+// ---------------------------------------------------------------------------
+// METADATOS UI: Configuración de filtros y comparador de residuos
+// ---------------------------------------------------------------------------
+const PLAYAS_METADATA = {
+    // Opciones para filtro de provincia (select y chips)
+    provincias: [
+        { id: "todas", label: "Todas las provincias", icon: "🌊" },
+        { id: "guanacaste", label: "Guanacaste (Pacífico Norte)", icon: "🌴" },
+        { id: "puntarenas", label: "Puntarenas (Pacífico Central y Sur)", icon: "🏄" },
+        { id: "limon", label: "Limón (Caribe)", icon: "🌺" }
+    ],
+    
+    // Opciones para filtro de estado de limpieza
+    estados: [
+        { id: "todos", label: "Todos los estados", class: "estado-todos" },
+        { id: "limpia", label: "Limpia / Estable", class: "estado-limpia" },
+        { id: "media", label: "Atención Media", class: "estado-media" },
+        { id: "alerta", label: "Alerta Crítica", class: "estado-alerta" }
+    ],
+    
+    // Datos para el Comparador de Impacto de Residuos (6 tarjetas interactivas)
+    residuosComparador: [
+        {
+            id: "botella-pet",
+            nombre: "Botella PET",
+            icon: "🥤",
+            tiempoDescomposicion: "450 años",
+            tiempoAnios: 450,
+            efectoFauna: "Ingestión por aves, tortugas y peces; bloqueo digestivo; liberación de microplásticos y químicos (antimonio, ftalatos) al agua.",
+            especiesAfectadas: ["Tortugas marinas", "Aves marinas", "Peces", "Ballenas"],
+            microplasticos: "Alta generación (fragmentación UV + oleaje)",
+            toxicidad: "Media-Alta (aditivos químicos)"
+        },
+        {
+            id: "bolsa-plastica",
+            nombre: "Bolsa plástica",
+            icon: "🛍️",
+            tiempoDescomposicion: "10-20 años (fragmentación) / 500+ años (completa)",
+            tiempoAnios: 500,
+            efectoFauna: "Asfixia e ingestión por tortugas (confunden con medusas); enredo en aves y mamíferos; bloqueo intestinal fatal.",
+            especiesAfectadas: ["Tortugas marinas (crítico)", "Mamíferos marinos", "Aves", "Peces"],
+            microplasticos: "Muy alta (fragmentación rápida en bolsas finas)",
+            toxicidad: "Alta (adsorbe contaminantes POPs del agua)"
+        },
+        {
+            id: "estereofon",
+            nombre: "Envase de estereofón (EPS)",
+            icon: "📦",
+            tiempoDescomposicion: "500+ años (no se biodegrada, solo fragmenta)",
+            tiempoAnios: 500,
+            efectoFauna: "Fragmentación en microesferas ingeridas por plancton y filtradores; entra en cadena trófica base; flota y viaja miles de km.",
+            especiesAfectadas: ["Plancton", "Filtradores (mejillones, ostras)", "Peces pequeños", "Aves playeras"],
+            microplasticos: "Extrema (microesferas <5mm inmediatas)",
+            toxicidad: "Muy alta (estireno = posible carcinógeno + adsorción metales pesados)"
+        },
+        {
+            id: "colilla-cigarro",
+            nombre: "Colilla de cigarro",
+            icon: "🚬",
+            tiempoDescomposicion: "10-15 años (filtro acetato de celulosa)",
+            tiempoAnios: 15,
+            efectoFauna: "Concentra 7000+ químicos tóxicos (nicotina, arsénico, plomo, metales pesados); letal en bajas concentraciones para vida acuática; 1 colilla contamina 50L agua.",
+            especiesAfectadas: ["Peces", "Crustáceos", "Moluscos", "Larvas", "Microorganismos"],
+            microplasticos: "Media (fibras acetato)",
+            toxicidad: "Extrema (cóctel tóxico concentrado)"
+        },
+        {
+            id: "latas-vidrio",
+            nombre: "Latas y vidrio",
+            icon: "🥫",
+            tiempoDescomposicion: "Lata: 50-200 años / Vidrio: 1 millón+ años (inerte)",
+            tiempoAnios: 200,
+            efectoFauna: "Cortes y heridas en fauna; trampas mortales para cangrejos y peces pequeños; latas = microplásticos del revestimiento interno (BPA).",
+            especiesAfectadas: ["Cangrejos", "Peces de fondo", "Aves playeras", "Tortugas"],
+            microplasticos: "Baja (vidrio) / Media (revestimiento latas)",
+            toxicidad: "Media (BPA en latas) / Baja (vidrio inerte)"
+        },
+        {
+            id: "redes-cuerdas",
+            nombre: "Redes y cuerdas (pesca fantasma)",
+            icon: "🎣",
+            tiempoDescomposicion: "600+ años (nylon, polipropileno, polietileno)",
+            tiempoAnios: 600,
+            efectoFauna: "Enredo mortal ('pesca fantasma'): tortugas, tiburones, delfines, ballenas, aves; continúa pescando décadas; destruye arrecifes y praderas marinas al arrastrarse.",
+            especiesAfectadas: ["Tortugas (crítico)", "Tiburones", "Delfines/ballenas", "Aves marinas", "Arrecifes coralinos"],
+            microplasticos: "Alta (fragmentación mecánica en fibras)",
+            toxicidad: "Alta (adsorción POPs + aditivos plásticos)"
+        }
+    ]
+};
+
+// ---------------------------------------------------------------------------
+// API DE CONSULTA: Simula endpoints backend para filtrado client-side
+// ---------------------------------------------------------------------------
+const PlayasAPI = {
+    getAll: () => PLAYAS_DATA,
+
+    getByRegion: (regionId) => {
+        if (regionId === "todas" || !regionId) return PLAYAS_DATA;
+        return PLAYAS_DATA.filter(p => p.region === regionId);
+    },
+
+    getByEstado: (estadoId) => {
+        if (estadoId === "todos" || !estadoId) return PLAYAS_DATA;
+        return PLAYAS_DATA.filter(p => p.estado === estadoId);
+    },
+
+    filtrar: (regionId, estadoId, busqueda = "") => {
+        let resultado = PLAYAS_DATA;
+
+        if (regionId && regionId !== "todas") {
+            resultado = resultado.filter(p => p.region === regionId);
+        }
+        if (estadoId && estadoId !== "todos") {
+            resultado = resultado.filter(p => p.estado === estadoId);
+        }
+        if (busqueda.trim()) {
+            const q = busqueda.toLowerCase().trim();
+            resultado = resultado.filter(p =>
+                p.nombre.toLowerCase().includes(q) ||
+                p.provincia.toLowerCase().includes(q) ||
+                p.principalesResiduos.some(r => r.toLowerCase().includes(q))
+            );
+        }
+        return resultado;
+    },
+
+    getById: (id) => PLAYAS_DATA.find(p => p.id === id),
+
+    getRegiones: () => PLAYAS_METADATA.provincias,
+    getEstados: () => PLAYAS_METADATA.estados,
+    getResiduosComparador: () => PLAYAS_METADATA.residuosComparador,
+
+    getStats: () => {
+        const total = PLAYAS_DATA.length;
+        const limpias = PLAYAS_DATA.filter(p => p.estado === "limpia").length;
+        const media = PLAYAS_DATA.filter(p => p.estado === "media").length;
+        const alerta = PLAYAS_DATA.filter(p => p.estado === "alerta").length;
+        const totalKilos = PLAYAS_DATA.reduce((sum, p) => sum + p.kilosRecolectados, 0);
+        const totalMeta = PLAYAS_DATA.reduce((sum, p) => sum + p.metaKilos, 0);
+
+        return { 
+            total, 
+            limpias, 
+            media, 
+            alerta, 
+            totalKilos, 
+            totalMeta, 
+            progresoGlobal: Math.round((totalKilos / totalMeta) * 100) 
+        };
+    }
+};
+
+// Exportación global para acceso desde funciones
+window.PlayasAPI = PlayasAPI;
+window.PLAYAS_DATA = PLAYAS_DATA;
+window.PLAYAS_METADATA = PLAYAS_METADATA;
 
 // ============================================================================
 // 1. MENÚ HAMBURGUESA (MOBILE)
@@ -46,7 +280,7 @@ function initNavbar() {
 }
 
 // ============================================================================
-// 2. CARRUSEL SIMPLE (estilo referencia)
+// 2. CARRUSEL SIMPLE (estilo referencia) - index.php
 // ============================================================================
 function initCarrusel() {
     const carrusel = $(".carrusel");
@@ -343,48 +577,29 @@ function initFormulario() {
 }
 
 // ============================================================================
-// 6. EXPLORADOR VISUAL DE PLAYAS Y COMPARADOR DE RESIDUOS
+// 6. EXPLORADOR VISUAL DE PLAYAS Y COMPARADOR DE RESIDUOS (explorador.php)
 // ============================================================================
-/**
- * initExplorador() - Inicializa toda la interactividad de explorador.php
- * 
- * Funcionalidades:
- * 1. Panel de filtros: buscador (debounce 150ms) + select provincia + select estado + chips estado
- * 2. Grid de tarjetas: renderizado reactivo via PlayasAPI.filtrar()
- * 3. Modal accesible: focus trap, Escape/click overlay para cerrar, inyección HTML dinámica
- * 4. Comparador residuos: radio group navegable teclado, panel detalle con 4 cards + badge toxicidad animado
- * 5. Stats hero: contadores animados 0→valor (requestAnimationFrame + easing cubic-out)
- * 
- * Arquitectura:
- * - Estado único (estadoActual) para filtros: {region, estado, busqueda}
- * - API client-side: window.PlayasAPI (definida en playas-data.js)
- * - Render functions puras: reciben datos, retornan HTML string
- * - Event delegation en grid (click/keydown en cada .playa-card)
- * - Accesibilidad: aria-live, role="list/listitem", focus trap, aria-checked
- */
 function initExplorador() {
     // Guard clause: solo ejecutar en explorador.php (existe #playas-grid)
     const grid = $("#playas-grid");
     if (!grid) return; // Solo en explorador.php
 
-    // Referencia a API global (window.PlayasAPI cargada desde playas-data.js)
+    // Referencia a API global
     const API = window.PlayasAPI;
     if (!API) {
-        console.error("[Explorador] PlayasAPI no disponible. Verifica js/playas-data.js");
+        console.error("[Explorador] PlayasAPI no disponible. Verifica datos en app.js");
         return;
     }
 
     // -----------------------------------------------------------------------
     // ESTADO GLOBAL DEL MÓDULO
     // -----------------------------------------------------------------------
-    // Filtros actuales (fuente de verdad única para renderizado)
     let estadoActual = {
         region: "todas",    // "todas" | "guanacaste" | "puntarenas" | "limon"
         estado: "todos",    // "todos" | "limpia" | "media" | "alerta"
         busqueda: ""        // string libre (debounced)
     };
 
-    // Residuo seleccionado en comparador (para persistencia si se necesita)
     let residuoSeleccionado = null;
 
     // -----------------------------------------------------------------------
@@ -413,10 +628,6 @@ function initExplorador() {
     // -----------------------------------------------------------------------
     // STATS HERO: Contadores animados
     // -----------------------------------------------------------------------
-    /**
-     * actualizarStatsGlobales() - Lee PlayasAPI.getStats() y anima 4 contadores
-     * Usa animarNumero() con requestAnimationFrame para 60fps suave
-     */
     function actualizarStatsGlobales() {
         const stats = API.getStats();
         animarNumero(statTotalPlayas, stats.total);
@@ -428,14 +639,6 @@ function initExplorador() {
         }
     }
 
-    /**
-     * animarNumero() - Anima un elemento de 0 a valorFinal en 1.2s
-     * @param {HTMLElement} el - Elemento span a actualizar
-     * @param {number} valorFinal - Valor objetivo
-     * @param {boolean} conMiles - true = toLocaleString() (ej: 1,234)
-     * @param {string} sufijo - Texto postfijo (ej: "%", " kg")
-     * Easing: cubic-out (1 - (1-t)^3) para sensación natural
-     */
     function animarNumero(el, valorFinal, conMiles = false, sufijo = "") {
         if (!el) return;
         const inicio = 0;
@@ -444,7 +647,6 @@ function initExplorador() {
 
         function actualizar(time) {
             const progreso = Math.min((time - inicioTime) / duracion, 1);
-            // Easing cubic-out: rápido al inicio, suave al final
             const easing = 1 - Math.pow(1 - progreso, 3);
             const actual = Math.round(inicio + (valorFinal - inicio) * easing);
             el.textContent = (conMiles ? actual.toLocaleString() : actual) + sufijo;
@@ -456,21 +658,13 @@ function initExplorador() {
     // -----------------------------------------------------------------------
     // FILTROS: Poblar selects y chips desde metadata
     // -----------------------------------------------------------------------
-    /**
-     * poblarFiltros() - Llena <select> provincia, <select> estado y chips estado
-     * Lee de PlayasAPI.getRegiones() y .getEstados()
-     * Chips: botones role="radio" con aria-checked, sincronizados con select estado
-     */
     function poblarFiltros() {
         const regiones = API.getRegiones();
         const estados = API.getEstados();
 
-        // Select Provincia (value = regionId: "todas" | "guanacaste" | "puntarenas" | "limon")
         regionSelect.innerHTML = regiones.map(r => `<option value="${r.id}">${r.icon} ${r.label}</option>`).join("");
-        // Select Estado (value = estadoId: "todos" | "limpia" | "media" | "alerta")
         estadoSelect.innerHTML = estados.map(e => `<option value="${e.id}">${e.label}</option>`).join("");
 
-        // Chips de estado (alternativa visual, mismo value que select)
         chipsContainer.innerHTML = estados.map(e => `
             <button type="button" class="chip-estado ${e.id === 'todos' ? 'activo' : ''}" data-estado="${e.id}" role="radio" aria-checked="${e.id === 'todos'}">
                 <span class="chip-indicador" aria-hidden="true"></span>
@@ -478,7 +672,6 @@ function initExplorador() {
             </button>
         `).join("");
 
-        // Click en chip → actualiza estado, sincroniza select, re-renderiza grid
         $$(".chip-estado", chipsContainer).forEach(chip => {
             chip.addEventListener("click", () => {
                 const estado = chip.dataset.estado;
@@ -496,12 +689,6 @@ function initExplorador() {
     // -----------------------------------------------------------------------
     // COMPARADOR: Poblar chips residuos (radio group navegable teclado)
     // -----------------------------------------------------------------------
-    /**
-     * poblarResiduos() - Genera 6 chips desde PlayasAPI.getResiduosComparador()
-     * Primer chip activo por defecto (tabindex=0, resto -1 para roving tabindex)
-     * Navegación: ArrowUp/Down/Left/Right cicla entre chips
-     * Click → renderizarComparador(residuo) actualiza panel detalle
-     */
     function poblarResiduos() {
         const residuos = API.getResiduosComparador();
         residuosChips.innerHTML = residuos.map((r, i) => `
@@ -512,13 +699,11 @@ function initExplorador() {
             </button>
         `).join("");
 
-        // Seleccionar primer residuo por defecto
         if (residuos.length > 0) {
             residuoSeleccionado = residuos[0].id;
             renderizarComparador(residuos[0]);
         }
 
-        // Event listeners
         $$(".chip-residuo", residuosChips).forEach(chip => {
             chip.addEventListener("click", () => {
                 const id = chip.dataset.residuo;
@@ -534,7 +719,6 @@ function initExplorador() {
                 renderizarComparador(residuo);
             });
 
-            // Navegación por teclado
             chip.addEventListener("keydown", (e) => {
                 const chips = $$(".chip-residuo", residuosChips);
                 const idx = Array.from(chips).indexOf(chip);
@@ -553,27 +737,13 @@ function initExplorador() {
     // -----------------------------------------------------------------------
     // GRID PLAYAS: Renderizado reactivo basado en estadoActual
     // -----------------------------------------------------------------------
-    /**
-     * renderizarPlayas() - Pipeline completo:
-     * 1. API.filtrar(region, estado, busqueda) → array filtrado
-     * 2. Actualiza contador "X de Y playas" + muestra/oculta btn limpiar
-     * 3. Si 0 resultados → muestra estado-vacio, oculta grid
-     * 4. Si hay resultados → genera HTML tarjetas (template literal)
-     * 5. Adjunta listeners click/keydown a cada .playa-card → abrirModalPlaya
-     * 
-     * Tarjeta incluye: imagen lazy, badge estado, nombre, provincia, último reporte,
-     * barra progreso % limpieza (usa playa.porcentajeLimpieza directo) + kg/meta
-     */
     function renderizarPlayas() {
         const playas = API.filtrar(estadoActual.region, estadoActual.estado, estadoActual.busqueda);
 
-        // Actualizar contador "X de Y playas"
         const total = API.getAll().length;
         contadorTexto.textContent = `${playas.length} de ${total} playas`;
-        // Mostrar botón limpiar solo si hay filtros activos
         btnLimpiar.style.display = (estadoActual.region !== "todas" || estadoActual.estado !== "todos" || estadoActual.busqueda) ? "inline-flex" : "none";
 
-        // Estado vacío (sin coincidencias)
         if (playas.length === 0) {
             grid.innerHTML = "";
             grid.hidden = true;
@@ -584,7 +754,6 @@ function initExplorador() {
         grid.hidden = false;
         estadoVacio.hidden = true;
 
-        // Template de tarjetas (role="listitem" para semántica lista accesible)
         grid.innerHTML = playas.map(playa => `
             <article class="playa-card" role="listitem" data-playa-id="${playa.id}" tabindex="0">
                 <div class="playa-card-imagen">
@@ -613,7 +782,6 @@ function initExplorador() {
             </article>
         `).join("");
 
-        // Event listeners para abrir modal
         $$(".playa-card", grid).forEach(card => {
             const abrirModal = () => abrirModalPlaya(card.dataset.playaId);
             card.addEventListener("click", abrirModal);
@@ -626,15 +794,6 @@ function initExplorador() {
     // -----------------------------------------------------------------------
     // COMPARADOR DETALLE: Renderiza panel derecho al seleccionar residuo
     // -----------------------------------------------------------------------
-    /**
-     * renderizarComparador(residuo) - Inyecta HTML en #comparador-detalle
-     * Estructura: header (icono + nombre + tiempo) + grid 2x2 cards:
-     * 1. Efecto en fauna marina
-     * 2. Especies afectadas (tags role="listitem")
-     * 3. Microplásticos
-     * 4. Toxicidad (badge con clase CSS para animación pulse si "Extrema")
-     * Mapeo toxicidad → clase CSS via objeto toxicidadClase
-     */
     function renderizarComparador(residuo) {
         const toxicidadClase = {
             "Baja": "toxicidad-baja",
@@ -642,7 +801,7 @@ function initExplorador() {
             "Media-Alta": "toxicidad-media",
             "Alta": "toxicidad-alta",
             "Muy alta": "toxicidad-muy-alta",
-            "Extrema": "toxicidad-extrema" // tiene @keyframes pulse en CSS
+            "Extrema": "toxicidad-extrema"
         };
 
         const toxicidadTexto = residuo.toxicidad.split(" ")[0];
@@ -689,15 +848,6 @@ function initExplorador() {
     // -----------------------------------------------------------------------
     // MODAL DETALLE PLAYA: Accesible, focus trap, inyección dinámica
     // -----------------------------------------------------------------------
-    /**
-     * abrirModalPlaya(playaId) - Abre modal con detalle completo de la playa
-     * 1. API.getById(playaId) → datos
-     * 2. Genera HTML template con: imagen eager, header (nombre, provincia, reporte, jornada, badge),
-     *    secciones: descripción, limpieza (barra % + kg), residuos (ul), accesibilidad/fauna
-     * 3. Acciones: botones "Inscribirme" / "Adoptar tramo" → contacto.php con params
-     * 4. Abre modal: hidden=false, body overflow=hidden, focus en btn cerrar
-     * 5. Focus trap: Tab/Shift+Tab cicla dentro del modal, Escape cierra
-     */
     function abrirModalPlaya(playaId) {
         const playa = API.getById(playaId);
         if (!playa) return;
@@ -752,7 +902,6 @@ function initExplorador() {
         document.body.style.overflow = "hidden";
         modalCerrar.focus();
 
-        // Trap focus
         const focusables = modalContenido.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -772,7 +921,9 @@ function initExplorador() {
         delete modalOverlay.dataset.trapFocus;
     }
 
-    // Event listeners
+    // -----------------------------------------------------------------------
+    // EVENT LISTENERS
+    // -----------------------------------------------------------------------
     busquedaInput.addEventListener("input", debounce(() => {
         estadoActual.busqueda = busquedaInput.value;
         renderizarPlayas();
@@ -785,7 +936,6 @@ function initExplorador() {
 
     estadoSelect.addEventListener("change", () => {
         estadoActual.estado = estadoSelect.value;
-        // Sincronizar chips
         $$(".chip-estado", chipsContainer).forEach(c => {
             c.classList.toggle("activo", c.dataset.estado === estadoActual.estado);
             c.setAttribute("aria-checked", c.dataset.estado === estadoActual.estado);
@@ -797,7 +947,7 @@ function initExplorador() {
         estadoActual = { region: "todas", estado: "todos", busqueda: "" };
         busquedaInput.value = "";
         regionSelect.value = "todas";
-        estadoSelect.value = "todos";
+        estadoSelect.value = "todas";
         $$(".chip-estado", chipsContainer).forEach(c => {
             c.classList.toggle("activo", c.dataset.estado === "todos");
             c.setAttribute("aria-checked", c.dataset.estado === "todos");

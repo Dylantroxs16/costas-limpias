@@ -7,7 +7,7 @@
  * - Navegación secundaria con enlaces a todas las secciones (footer-links)
  * - Enlaces a redes sociales con target="_blank" y rel="noopener" (redes)
  * - Copyright dinámico con año actual via PHP date('Y')
- * - Carga del JavaScript principal (js/main.js) al final del body
+ * - Carga del JavaScript unificado (js/app.js) al final del body
  * 
  * Uso: <?php include "footer.php"; ?> al final de cada página PHP, antes de cerrar </body>
  */
@@ -42,7 +42,7 @@
     <!-- Copyright con año dinámico -->
     <p class="copyright">&copy; <?= date('Y') ?> Costas Limpias CR. Todos los derechos reservados.</p>
 </footer>
-<!-- JS principal: cargado al final para no bloquear renderizado -->
-<script src="js/main.js"></script>
+<!-- JS principal unificado: cargado al final para no bloquear renderizado -->
+<script src="js/app.js"></script>
 </body>
 </html>

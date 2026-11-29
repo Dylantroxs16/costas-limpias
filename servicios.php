@@ -4,12 +4,12 @@
  * 
  * Secciones:
  * 1. Formas de sumarse: contenedor dinámico (#contenedor-ayuda) poblado por JS
- *    - Datos definidos en js/main.js -> initCardsAyuda() -> array formasAyuda
+ *    - Datos definidos en js/app.js -> initCardsAyuda() -> array formasAyuda
  *    - Fallback <noscript> si JS deshabilitado
  * 2. Impacto de cada acción: 6 tarjetas estáticas (tarjeta) con imagen + métricas
  *    - Voluntariado, Adopción, Insumos, Educación, Logística, Patrocinio
  * 
- * Dependencias: header.php, footer.php, css/estilos.css, js/main.js (initCardsAyuda)
+ * Dependencias: header.php, footer.php, css/estilos.css, js/app.js (initCardsAyuda)
  */
 $tituloPagina = 'Cómo ayudar - Costas Limpias CR';
 include "header.php";
@@ -21,7 +21,7 @@ include "header.php";
 
         <!-- ============================================================
              CONTENEDOR DINÁMICO - 6 tarjetas renderizadas por JavaScript
-             js/main.js -> initCardsAyuda() inyecta <article class="tarjeta"> aquí.
+             js/app.js -> initCardsAyuda() inyecta <article class="tarjeta"> aquí.
              Cada tarjeta: imagen, título, descripción, modalidad, impacto, botón CTA.
              ============================================================ -->
         <div class="cards" id="contenedor-ayuda"></div>

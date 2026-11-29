@@ -11,9 +11,8 @@
  * 5. CTA final con enlaces a contacto.php
  * 6. Modal accesible para detalle de playa (inyección JS)
  * 
- * Dependencias JS (orden importante):
- * - js/playas-data.js: define window.PlayasAPI, window.PLAYAS_DATA, window.PLAYAS_METADATA
- * - js/main.js: contiene initExplorador() que inicializa toda la interactividad
+ * Dependencias JS:
+ * - js/app.js: incluye PlayasAPI, PLAYAS_DATA, PLAYAS_METADATA + initExplorador()
  * 
  * Accesibilidad: aria-live en contadores, role="list"/"listitem" en grid,
  * aria-modal en modal, focus trap, navegación teclado en chips.
@@ -60,7 +59,7 @@ include "header.php";
          PANEL DE FILTROS Y BUSCADOR
          Controles para filtrar el grid de playas sin recargar página.
          Todos los inputs tienen label accesible (visually-hidden si solo icono).
-         El filtrado se hace en cliente via PlayasAPI.filtrar() en main.js.
+         El filtrado se hace en cliente via PlayasAPI.filtrar() en app.js.
          ============================================================ -->
     <section class="contenedor" style="padding-top: 2rem; padding-bottom: 1rem;">
         <div class="explorador-filtros" role="search" aria-label="Filtros de playas">
@@ -219,14 +218,7 @@ include "header.php";
 
 <!-- ============================================================
      CARGA DE SCRIPTS
-     Orden crítico:
-     1. js/playas-data.js → define window.PlayasAPI ANTES de initExplorador
-     2. js/main.js (cargado en footer.php) → contiene initExplorador()
-     3. Inline script → llama initExplorador() en DOMContentLoaded
+     js/app.js incluye: datos (PlayasAPI, PLAYAS_DATA, PLAYAS_METADATA) 
+     + toda la lógica (initExplorador, initNavbar, initCarrusel, etc.)
      ============================================================ -->
-<script src="js/playas-data.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof initExplorador === 'function') initExplorador();
-});
-</script>
+<script src="js/app.js"></script>

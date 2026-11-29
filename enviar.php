@@ -20,8 +20,7 @@
  * - in_array strict (true) para tipo_ayuda
  * - mb_strlen para conteo UTF-8 correcto
  * 
- * No usa base de datos ni envío de email real (simulado).
- * En producción: aquí iría email/guardado BD + logging.
+
  */
  
 // Solo procesa POST; evita acceso directo por GET

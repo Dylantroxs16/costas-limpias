@@ -15,7 +15,7 @@
  * - Motivo: textarea min 20 chars + contador en vivo
  * - Privacidad: checkbox requerido
  * 
- * Dependencias: header.php, footer.php, css/estilos.css, js/main.js (initAcordeon, initFormulario)
+ * Dependencias: header.php, footer.php, css/estilos.css, js/app.js (initAcordeon, initFormulario)
  */
 $tituloPagina = 'Contacto y voluntariado - Costas Limpias CR';
 
@@ -121,7 +121,7 @@ include "header.php";
     <!-- ============================================================
          ACORDEÓN FAQ (Preguntas Frecuentes)
          5 items .item con button.titulo (aria-expanded) + div.contenido
-         JS: initAcordeon() en main.js maneja toggle + animación slideDown
+         JS: initAcordeon() en app.js maneja toggle + animación slideDown
          Estilos: fondo arena, max-width 800px, icono chevron SVG
          ============================================================ -->
     <section class="contenedor" style="background: var(--color-arena); border-radius: 12px; margin: 3rem auto; padding: 3rem 1rem;">

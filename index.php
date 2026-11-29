@@ -7,7 +7,7 @@
  * 2. Carrusel de historias de impacto (6 slides) con controles e indicadores accesibles
  * 3. Sección CTA "Por qué sumarse" con 3 tarjetas de estadísticas clave
  * 
- * Dependencias: header.php, footer.php, css/estilos.css, js/main.js (carrusel)
+ * Dependencias: header.php, footer.php, css/estilos.css, js/app.js (carrusel)
  */
 $tituloPagina = 'Costas Limpias CR - Limpieza y conservación de playas en Costa Rica';
 include "header.php";
